@@ -8,6 +8,7 @@
 <script defer src="verbs.js"></script>
 <script defer src="russian.js"></script>
 <script defer src="trainer.js"></script>
+<script defer src="rules.js"></script>
 </head>
 <body><main>
 <a href="../../">← Все тренажёры</a>
@@ -18,6 +19,15 @@
 <label>Упражнение <select id="mode"><option value="forms">Спрягать глаголы</option><option value="context">Выбирать время в ситуации</option></select></label>
 <label id="poolLabel">Глаголы по частоте <select id="pool"><option>25</option><option>100</option><option>500</option><option>1000</option></select></label>
 <label id="tenseLabel">Что тренировать <select id="tense"></select></label>
+<details id="rules">
+<summary>Правила спряжения</summary>
+<label>Время или конструкция <select id="ruleTense"></select></label>
+<label>Лицо <select id="rulePerson"></select></label>
+<div aria-live="polite">
+<p id="ruleUse"></p><p id="rulePattern"></p>
+<ul id="ruleExamples" lang="es"></ul><p id="ruleNote"></p>
+</div>
+</details>
 <div class="buttons"><button id="start">Начать занятие</button><button id="review" class="secondary">Повторить трудные задания</button></div>
 </section>
 <section id="exercise" hidden>
@@ -30,7 +40,7 @@
 <button id="check" type="submit" form="entry">Проверить</button>
 <button id="reveal" type="button" class="secondary">Показать ответ</button>
 </div>
-<p id="feedback" role="status"></p><button id="next" hidden>Дальше</button>
+<p id="feedback" role="status"></p><div class="buttons"><button id="next" hidden>Дальше</button><button id="finish" class="secondary" type="button">Завершить занятие</button></div>
 </section>
 <section><h2>Мои результаты</h2><p id="summary" role="status">Заверши занятие, чтобы увидеть результат.</p><ol id="history"></ol></section>
 <p id="storageNotice" role="status"></p>

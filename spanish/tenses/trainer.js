@@ -127,10 +127,20 @@ function next() {
   if (syncBeforeAction()) return;
   const s = state.session;
   if (!s?.result) return;
-  if (++s.index === s.questions.length) {
-    state.history.push({date: new Date().toISOString(), settings: s.settings, score: s.score, revealed: s.revealed || 0, total: s.index});
-    state.session = null;
-  } else s.result = null;
+  if (s.index + 1 === s.questions.length) return finish();
+  s.index++;
+  s.result = null;
+  save(); render(true);
+}
+function finish() {
+  if (syncBeforeAction()) return;
+  const s = state.session;
+  if (!s) return;
+  const total = s.index + Number(!!s.result);
+  if (total > 0) {
+    state.history.push({date: new Date().toISOString(), settings: s.settings, score: s.score, revealed: s.revealed || 0, total});
+  }
+  state.session = null;
   save(); render(true);
 }
 function modeName(settings) {
@@ -183,6 +193,7 @@ function render(focus = false) {
     button.textContent = names[t]; button.onclick = () => check(t); $('choices').append(button);
   }
   $('answer').value = '';
+  $('finish').hidden = !!s.result && s.index + 1 === s.questions.length;
   $('next').hidden = !s.result;
   $('next').textContent = s.index + 1 === s.questions.length ? 'Завершить занятие' : 'Дальше';
   let feedback = '';
@@ -207,6 +218,7 @@ $('review').onclick = () => start(true);
 $('entry').onsubmit = event => { event.preventDefault(); check($('answer').value); };
 $('reveal').onclick = () => check();
 $('next').onclick = next;
+$('finish').onclick = finish;
 window.addEventListener('storage', event => {
   if ((event.key === key || event.key === null) && syncFromStorage()) render();
 });
