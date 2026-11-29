@@ -6,6 +6,7 @@
 <title>Испанский · Времена и спряжение</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="verbs.js"></script>
+<script defer src="russian.js"></script>
 <script defer src="trainer.js"></script>
 </head>
 <body><main>
@@ -17,13 +18,18 @@
 <label>Упражнение <select id="mode"><option value="forms">Спрягать глаголы</option><option value="context">Выбирать время в ситуации</option></select></label>
 <label id="poolLabel">Глаголы по частоте <select id="pool"><option>25</option><option>100</option><option>500</option><option>1000</option></select></label>
 <label id="tenseLabel">Что тренировать <select id="tense"></select></label>
-<div class="buttons"><button id="start">Начать занятие</button><button id="review" class="secondary">Повторить ошибки</button></div>
+<div class="buttons"><button id="start">Начать занятие</button><button id="review" class="secondary">Повторить трудные задания</button></div>
 </section>
 <section id="exercise" hidden>
-<p id="counter"></p><h2 id="prompt" tabindex="-1"></h2><p id="hint"></p>
+<p id="counter"></p><h2 id="prompt" tabindex="-1"></h2><p id="translation" hidden></p><p id="hint"></p>
 <form id="entry"><label>Твой ответ <input id="answer" lang="es" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
 <div id="accents" aria-label="Испанские буквы"></div>
-<button>Проверить</button></form><div id="choices"></div>
+</form>
+<div id="choices"></div>
+<div class="buttons" id="actions">
+<button id="check" type="submit" form="entry">Проверить</button>
+<button id="reveal" type="button" class="secondary">Показать ответ</button>
+</div>
 <p id="feedback" role="status"></p><button id="next" hidden>Дальше</button>
 </section>
 <section><h2>Мои результаты</h2><p id="summary" role="status">Заверши занятие, чтобы увидеть результат.</p><ol id="history"></ol></section>
