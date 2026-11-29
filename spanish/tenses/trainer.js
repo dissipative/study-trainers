@@ -110,13 +110,15 @@ function start(review) {
   save(); render(true);
 }
 function normalize(value) { return value.normalize('NFC').trim().toLocaleLowerCase('es').replace(/\s+/g, ' '); }
-function check(value) {
+function check(value = null) {
   if (syncBeforeAction()) return;
   const s = state.session;
-  if (!s || s.result || !value.trim()) return;
+  const revealed = value === null;
+  if (!s || s.result || (!revealed && !value.trim())) return;
   const q = s.questions[s.index];
-  const correct = q.id ? situations[q.id][0] === value : answers(q).includes(normalize(value));
-  s.result = {correct, value};
+  const correct = !revealed && (q.id ? situations[q.id][0] === value : answers(q).includes(normalize(value)));
+  s.result = {correct, value, revealed};
+  if (revealed) s.revealed = (s.revealed || 0) + 1;
   if (correct) { s.score++; delete state.misses[questionKey(q)]; }
   else state.misses[questionKey(q)] = q;
   save(); render(true);
@@ -126,7 +128,7 @@ function next() {
   const s = state.session;
   if (!s?.result) return;
   if (++s.index === s.questions.length) {
-    state.history.push({date: new Date().toISOString(), settings: s.settings, score: s.score, total: s.index});
+    state.history.push({date: new Date().toISOString(), settings: s.settings, score: s.score, revealed: s.revealed || 0, total: s.index});
     state.session = null;
   } else s.result = null;
   save(); render(true);
@@ -141,13 +143,14 @@ function renderHistory() {
   $('history').replaceChildren();
   for (const item of records.slice(-5).reverse()) {
     const li = document.createElement('li');
-    li.textContent = new Date(item.date).toLocaleString('ru', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) + ' · ' + modeName(item.settings) + ' · ' + item.score + '/' + item.total;
+    li.textContent = new Date(item.date).toLocaleString('ru', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) + ' · ' + modeName(item.settings) + ' · ' + item.score + '/' + item.total + (item.revealed ? ' · подсмотрено: ' + item.revealed : '');
     $('history').append(li);
   }
   if (!records.length) return;
   const last = records.at(-1);
   const percent = r => Math.round(100 * r.score / r.total);
   let message = 'Последнее занятие: ' + last.score + ' из ' + last.total + ' · точность ' + percent(last) + '%.';
+  if (last.revealed) message += ' Подсмотрено: ' + last.revealed + '.';
   const prev = records.slice(0,-1).reverse().find(r => JSON.stringify(r.settings) === JSON.stringify(last.settings));
   if (prev) {
     const delta = percent(last) - percent(prev);
@@ -160,7 +163,7 @@ function render(focus = false) {
   $('setup').hidden = !!s;
   $('exercise').hidden = !s;
   $('review').disabled = !Object.keys(state.misses).length;
-  $('review').textContent = 'Повторить ошибки (' + Object.keys(state.misses).length + ')';
+  $('review').textContent = 'Повторить трудные задания (' + Object.keys(state.misses).length + ')';
   renderHistory();
   if (!s) { if (focus) $('start').focus(); return; }
   const q = s.questions[s.index];
@@ -168,6 +171,11 @@ function render(focus = false) {
   $('counter').textContent = (s.index + 1) + ' / ' + s.questions.length + ' · Верно: ' + s.score;
   $('prompt').textContent = scene ? scene[1] : (q.lemma === 'llover' ? 'Безличная форма' : persons[q.person]) + ' · ' + q.lemma;
   $('hint').textContent = scene ? scene[2] : 'Введи форму без местоимения · ' + names[q.tense];
+  const example = scene ? '' : russianExample(q);
+  $('translation').textContent = example ? '≈ ' + example + (q.lemma === 'haber' ? ' (В обороте haber de salir.)' : '') : '';
+  $('translation').hidden = !example;
+  $('actions').hidden = !!s.result;
+  $('check').hidden = !!scene;
   $('entry').hidden = !!scene || !!s.result;
   $('choices').replaceChildren();
   if (scene && !s.result) for (const t of q.options) {
@@ -179,9 +187,10 @@ function render(focus = false) {
   $('next').textContent = s.index + 1 === s.questions.length ? 'Завершить занятие' : 'Дальше';
   let feedback = '';
   if (s.result) {
-    feedback = s.result.correct ? 'Верно. ' : 'Твой ответ: ' + (scene ? names[s.result.value] : s.result.value) + '. Правильный ответ: ';
+    feedback = s.result.revealed ? 'Правильный ответ: ' : s.result.correct ? 'Верно. ' : 'Твой ответ: ' + (scene ? names[s.result.value] : s.result.value) + '. Правильный ответ: ';
     feedback += scene ? names[scene[0]] + '. ' + scene[3] + ' ' + scene[4] : answers(q).join(' / ');
   }
+  if (s.result?.revealed) feedback += ' · Добавлено в повторение.';
   $('feedback').textContent = feedback;
   if (focus) (s.result ? $('next') : scene ? $('prompt') : $('answer')).focus();
 }
@@ -196,6 +205,7 @@ for (const letter of 'áéíóúüñ') {
 $('start').onclick = () => start(false);
 $('review').onclick = () => start(true);
 $('entry').onsubmit = event => { event.preventDefault(); check($('answer').value); };
+$('reveal').onclick = () => check();
 $('next').onclick = next;
 window.addEventListener('storage', event => {
   if ((event.key === key || event.key === null) && syncFromStorage()) render();
