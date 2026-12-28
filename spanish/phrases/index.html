@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Испанский · Речевые конструкции</title>
+<link rel="stylesheet" href="../tenses/style.css">
+<style>
+summary {cursor:pointer;color:#17614d;font-weight:650}
+details {margin:20px 0}
+#choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#choices button {text-align:left}
+#choices button:hover {background:#d9ebe2}
+#sentence {font-size:1.35rem}
+progress {accent-color:#17614d;width:100%;height:10px}
+#feedback {background:#edf6f1;padding:14px;border-radius:10px;white-space:pre-line}
+#feedback.miss {background:#fff0db;color:#723c0a}
+li, #feedback {overflow-wrap:anywhere}
+small {color:#526860}
+</style>
+<script defer src="data.js"></script>
+<script defer src="trainer.js"></script>
+</head>
+<body><main>
+<a href="../../">← Все тренажёры</a>
+<h1>Речевые конструкции</h1>
+<p>Испанский Испании · 10 фраз за занятие</p>
+<p id="warning" hidden role="alert">Хранилище недоступно. Результаты сохранятся только до закрытия или перезагрузки страницы.</p>
+<section id="setup">
+<h2>Новое занятие</h2>
+<label>Уровень
+<select id="level">
+<option value="A1">A1 · Первые разговоры</option>
+<option value="A2">A2 · Планы и привычки</option>
+<option value="B1">B1 · Опыт и объяснения</option>
+<option value="B2">B2 · Условия и нюансы</option>
+</select></label>
+<label>Режим
+<select id="mode">
+<option value="pick">Выбрать из 4 вариантов</option>
+<option value="type">Вписать по памяти</option>
+</select></label>
+<div class="buttons"><button id="start">Начать</button><button class="secondary" id="retry"></button></div>
+<details><summary id="listTitle"></summary><ol id="list"></ol>
+<small>Уровни ориентировочные. Темы подобраны по <a href="https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/05_funciones_inventario_a1-a2.htm">A1–A2</a> и <a href="https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/05_funciones_inventario_b1-b2.htm">B1–B2</a> Instituto Cervantes. Примеры авторские.</small></details>
+</section>
+<section hidden id="quiz">
+<div id="counter"></div><progress id="progress"></progress>
+<h2 id="prompt" tabindex="-1"></h2>
+<p id="sentence" lang="es"></p>
+<div id="choices" lang="es"></div>
+<form id="writing">
+<label>Впиши только пропуск
+<input id="answer" lang="es" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="100"></label>
+<div id="accents"></div>
+<button>Проверить</button>
+</form>
+<p id="feedback" aria-live="polite" hidden></p>
+<div class="buttons">
+<button id="next">Дальше</button>
+<button id="skip" class="secondary">Не знаю</button>
+<button id="end" class="secondary">Завершить</button>
+</div>
+</section>
+<section hidden id="results">
+<h2 tabindex="-1" id="score"></h2>
+<p id="comparison"></p>
+<div class="buttons"><button id="practice">Вписать те же фразы</button><button id="review">Повторить ошибки</button><button class="secondary" id="home">К настройкам</button></div>
+</section>
+<section id="history" hidden><h2>Последние занятия</h2><ol id="sessions"></ol></section>
+</main></body></html>
